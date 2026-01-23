@@ -3,7 +3,7 @@ from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import validates
 
 db = SQLAlchemy()
-
+#database tables
 class User(db.Model):
     __tablename__ = 'users'
     

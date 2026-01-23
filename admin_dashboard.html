@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin Dashboard | ASTU CMS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --astu-blue: #1a365d;
+      --astu-light-blue: #3182ce;
+      --astu-purple: #764ba2;
+    }
+    
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+    
+    .dashboard-header {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(0,0,0,0.1);
+    }
+    
+    .card-glass {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 15px;
+      box-shadow: 0 8px 32px rgba(31, 38, 135, 0.1);
+      transition: transform 0.3s ease;
+    }
+    
+    .card-glass:hover {
+      transform: translateY(-5px);
+    }
+    
+    .btn-astu {
+      background: linear-gradient(135deg, var(--astu-light-blue) 0%, var(--astu-purple) 100%);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+    
+    .btn-astu:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(49, 130, 206, 0.4);
+    }
+    
+    .form-control-custom {
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px;
+      transition: all 0.3s ease;
+    }
+    
+    .form-control-custom:focus {
+      border-color: var(--astu-light-blue);
+      box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.1);
+    }
+    
+    .nav-tab {
+      padding: 10px 20px;
+      border-radius: 8px;
+      color: #4a5568;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+    
+    .nav-tab:hover {
+      background: rgba(49, 130, 206, 0.1);
+      color: var(--astu-blue);
+    }
+    
+    .nav-tab.active {
+      background: linear-gradient(135deg, var(--astu-light-blue) 0%, var(--astu-purple) 100%);
+      color: white;
+    }
+    
+    .badge-status {
+      padding: 5px 15px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    
+    .sidebar {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+  <div class="dashboard-header py-4 px-6 mb-8">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center space-x-4">
+          <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 bg-gradient-to-br from-blue-600 to-purple-600 rounded-lg flex items-center justify-center">
+              <span class="text-white font-bold text-lg">AU</span>
+            </div>
+            <div>
+              <h1 class="text-2xl font-bold text-gray-800">ASTU Admin Dashboard</h1>
+              <p class="text-sm text-gray-600">Course Management System</p>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center space-x-4">
+          <div class="text-right">
+            <p class="text-sm font-medium text-gray-700">Welcome, {{ current_user.university_id }}</p>
+            <p class="text-xs text-gray-500">Administrator</p>
+          </div>
+          <a href="{{ url_for('admin_logout') }}" class="flex items-center space-x-2 text-red-600 hover:text-red-800 transition-colors">
+            <i class="fas fa-sign-out-alt"></i>
+            <span class="font-medium">Logout</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 pb-12">
+    <!-- Stats Overview -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+      <div class="card-glass p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm text-gray-600">Departments</p>
+            <p class="text-3xl font-bold text-gray-800">{{ departments|length if departments else 0 }}</p>
+          </div>
+          <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+            <i class="fas fa-building text-blue-600 text-xl"></i>
+          </div>
+        </div>
+      </div>
+      
+      <div class="card-glass p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm text-gray-600">Courses</p>
+            <p class="text-3xl font-bold text-gray-800">{{ courses|length if courses else 0 }}</p>
+          </div>
+          <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+            <i class="fas fa-book text-purple-600 text-xl"></i>
+          </div>
+        </div>
+      </div>
+      
+      <div class="card-glass p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm text-gray-600">Semesters</p>
+            <p class="text-3xl font-bold text-gray-800">{{ semesters|length if semesters else 0 }}</p>
+          </div>
+          <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+            <i class="fas fa-calendar-alt text-green-600 text-xl"></i>
+          </div>
+        </div>
+      </div>
+      
+      <div class="card-glass p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm text-gray-600">Students</p>
+            <p class="text-3xl font-bold text-gray-800">{{ student_count if student_count else 0 }}</p>
+          </div>
+          <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+            <i class="fas fa-users text-orange-600 text-xl"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="mb-8">
+      <h2 class="text-xl font-bold text-gray-800 mb-4">Quick Actions</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="card-glass p-6">
+          <h3 class="font-medium text-lg mb-4 text-gray-800">
+            <i class="fas fa-building mr-2 text-blue-600"></i>Add Department
+          </h3>
+          <form action="{{ url_for('add_department') }}" method="post" class="space-y-4">
+            <div>
+              <input name="name" placeholder="Department name" class="w-full form-control-custom p-3" />
+            </div>
+            <div>
+              <input name="code" placeholder="Code (e.g. CS)" class="w-full form-control-custom p-3" />
+            </div>
+            <button class="w-full btn-astu py-3">
+              <i class="fas fa-plus mr-2"></i>Add Department
+            </button>
+          </form>
+        </div>
+
+        <div class="card-glass p-6">
+          <h3 class="font-medium text-lg mb-4 text-gray-800">
+            <i class="fas fa-book mr-2 text-purple-600"></i>Add Course
+          </h3>
+          <form action="{{ url_for('add_course') }}" method="post" class="space-y-4">
+            <div>
+              <input name="course_id" placeholder="Course ID (e.g. CS101)" class="w-full form-control-custom p-3" />
+            </div>
+            <div>
+              <input name="name" placeholder="Course name" class="w-full form-control-custom p-3" />
+            </div>
+            <div>
+              <input name="credit_hours" placeholder="Credit hours" class="w-full form-control-custom p-3" />
+            </div>
+            <div>
+              <select name="department_id" class="w-full form-control-custom p-3">
+                <option value="">-- Department (optional) --</option>
+                {% for d in departments %}
+                  <option value="{{ d.id }}">{{ d.code }} - {{ d.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <input name="prereq_ids" placeholder="Prerequisites (comma separated)" class="w-full form-control-custom p-3" />
+            </div>
+            <button class="w-full btn-astu py-3">
+              <i class="fas fa-plus-circle mr-2"></i>Add Course
+            </button>
+          </form>
+        </div>
+
+        <div class="card-glass p-6">
+          <h3 class="font-medium text-lg mb-4 text-gray-800">
+            <i class="fas fa-calendar-alt mr-2 text-green-600"></i>Add Semester
+          </h3>
+          <form action="{{ url_for('add_semester') }}" method="post" class="space-y-4">
+            <div>
+              <select name="department_id" class="w-full form-control-custom p-3">
+                <option value="">-- Department --</option>
+                {% for d in departments %}
+                  <option value="{{ d.id }}">{{ d.code }} - {{ d.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <input name="index" placeholder="Semester index (1,2,3...)" class="w-full form-control-custom p-3" />
+            </div>
+            <div>
+              <input name="name" placeholder="Semester name (e.g. Fall 2024)" class="w-full form-control-custom p-3" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Assign Courses</label>
+              <select name="course_ids" multiple class="w-full form-control-custom p-3 h-32">
+                {% for c in courses %}
+                  <option value="{{ c.id }}">{{ c.unique_id }} — {{ c.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <button class="w-full btn-astu py-3">
+              <i class="fas fa-calendar-plus mr-2"></i>Add Semester
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Additional Management Forms -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+      <div class="card-glass p-6">
+        <h3 class="font-medium text-lg mb-4 text-gray-800">
+          <i class="fas fa-gavel mr-2 text-orange-600"></i>Add Academic Rule
+        </h3>
+        <form action="{{ url_for('add_rule') }}" method="post" class="space-y-4">
+          <div>
+            <select name="department_id" class="w-full form-control-custom p-3">
+              <option value="">-- Department (optional) --</option>
+              {% for d in departments %}
+                <option value="{{ d.id }}">{{ d.code }} - {{ d.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <input name="max_credits" placeholder="Max credits" class="w-full form-control-custom p-3" />
+            </div>
+            <div>
+              <input name="warning_gpa" placeholder="Warning GPA" class="w-full form-control-custom p-3" />
+            </div>
+            <div>
+              <input name="probation_gpa" placeholder="Probation GPA" class="w-full form-control-custom p-3" />
+            </div>
+            <div>
+              <input name="dismissal_gpa" placeholder="Dismissal GPA" class="w-full form-control-custom p-3" />
+            </div>
+          </div>
+          <button class="w-full btn-astu py-3">
+            <i class="fas fa-balance-scale mr-2"></i>Add Rule
+          </button>
+        </form>
+      </div>
+
+      <div class="card-glass p-6">
+        <h3 class="font-medium text-lg mb-4 text-gray-800">
+          <i class="fas fa-percentage mr-2 text-teal-600"></i>Add Grading Scale
+        </h3>
+        <form action="{{ url_for('add_gradescale') }}" method="post" class="space-y-4">
+          <div>
+            <select name="department_id" class="w-full form-control-custom p-3">
+              <option value="">-- Department (optional) --</option>
+              {% for d in departments %}
+                <option value="{{ d.id }}">{{ d.code }} - {{ d.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <input name="name" placeholder="Scale name (e.g. Default 4.0)" class="w-full form-control-custom p-3" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Grade Scale Entries</label>
+            <textarea name="entries" placeholder="Format: LETTER=GPA or LETTER,MIN_PERCENTAGE,GPA" class="w-full form-control-custom p-3 h-32"></textarea>
+          </div>
+          <button class="w-full btn-astu py-3">
+            <i class="fas fa-save mr-2"></i>Save Scale
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Overview Panels -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="card-glass p-6">
+        <h3 class="font-medium text-lg mb-4 text-gray-800">
+          <i class="fas fa-building mr-2 text-blue-600"></i>Departments
+        </h3>
+        <div class="space-y-3">
+          {% for d in departments %}
+            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+              <div>
+                <div class="font-medium text-gray-800">{{ d.code }}</div>
+                <div class="text-sm text-gray-600">{{ d.name }}</div>
+              </div>
+              <span class="badge-status bg-blue-100 text-blue-800">{{ loop.index }}</span>
+            </div>
+          {% else %}
+            <div class="text-center py-8 text-gray-500">
+              <i class="fas fa-building text-3xl mb-2"></i>
+              <p>No departments yet</p>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="card-glass p-6">
+        <h3 class="font-medium text-lg mb-4 text-gray-800">
+          <i class="fas fa-book mr-2 text-purple-600"></i>Courses
+        </h3>
+        <div class="space-y-3 max-h-96 overflow-y-auto pr-2">
+          {% for c in courses %}
+            <div class="p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+              <div class="font-medium text-gray-800">{{ c.unique_id }}</div>
+              <div class="text-sm text-gray-600">{{ c.name }}</div>
+              <div class="flex justify-between items-center mt-2">
+                <span class="text-xs bg-gray-200 px-2 py-1 rounded">{{ c.credit_hours }} credits</span>
+                <span class="text-xs text-gray-500">{{ c.department.code if c.department else 'General' }}</span>
+              </div>
+            </div>
+          {% else %}
+            <div class="text-center py-8 text-gray-500">
+              <i class="fas fa-book text-3xl mb-2"></i>
+              <p>No courses yet</p>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="card-glass p-6">
+        <h3 class="font-medium text-lg mb-4 text-gray-800">
+          <i class="fas fa-chart-pie mr-2 text-green-600"></i>System Overview
+        </h3>
+        <div class="space-y-4">
+          <div>
+            <h4 class="font-medium text-gray-700 mb-2">
+              <i class="fas fa-calendar-alt mr-2 text-green-600"></i>Semesters
+            </h4>
+            <div class="space-y-2 max-h-32 overflow-y-auto">
+              {% for s in semesters %}
+                <div class="flex items-center justify-between text-sm p-2 bg-gray-50 rounded">
+                  <span class="font-medium">{{ s.department.code if s.department else s.department_id }} - {{ s.index }}</span>
+                  <span class="text-gray-600">{{ s.name }}</span>
+                </div>
+              {% else %}
+                <p class="text-gray-500 text-sm">No semesters</p>
+              {% endfor %}
+            </div>
+          </div>
+          
+          <div class="pt-4 border-t">
+            <h4 class="font-medium text-gray-700 mb-2">
+              <i class="fas fa-gavel mr-2 text-orange-600"></i>Academic Rules
+            </h4>
+            <div class="space-y-2 max-h-32 overflow-y-auto">
+              {% for r in rules %}
+                <div class="text-sm p-2 bg-gray-50 rounded">
+                  <div class="font-medium">Dept: {{ r.department_id or 'Global' }}</div>
+                  <div class="text-gray-600">Max credits: {{ r.max_credits_per_semester or 'N/A' }}</div>
+                </div>
+              {% else %}
+                <p class="text-gray-500 text-sm">No rules</p>
+              {% endfor %}
+            </div>
+          </div>
+          
+          <!-- ... rest of the file ... -->
+
+<div class="pt-4 border-t">
+    <h4 class="font-medium text-gray-700 mb-2">
+        <i class="fas fa-percentage mr-2 text-teal-600"></i>Grade Scales
+    </h4>
+    <div class="space-y-3 max-h-40 overflow-y-auto">
+        {% for g in gradescales %}
+            <div class="text-sm p-2 bg-gray-50 rounded">
+                <div class="font-medium text-gray-800">{{ g.name or 'Scale' }}</div>
+                <div class="text-gray-600">Dept: {{ g.department_id or 'Global' }}</div>
+                <div class="mt-1 text-xs flex flex-wrap gap-1">
+                    {% if g.entries and g.entries|length > 0 %}
+                        {% for e in g.entries[:4] %}
+                            <span class="inline-block bg-gray-200 px-2 py-1 rounded">
+                                {{ e.letter }} = {{ e.gpa_value }}
+                            </span>
+                        {% endfor %}
+                        {% if g.entries|length > 4 %}
+                            <span class="text-gray-500 text-xs self-center">+{{ g.entries|length - 4 }} more</span>
+                        {% endif %}
+                    {% else %}
+                        <span class="text-gray-400 text-xs">No grade entries</span>
+                    {% endif %}
+                </div>
+            </div>
+        {% else %}
+            <p class="text-gray-500 text-sm">No grade scales</p>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- ... rest of the file ... -->
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Footer -->
+  <div class="bg-gray-800 text-white py-4 mt-8">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="flex flex-col md:flex-row justify-between items-center">
+        <div class="flex items-center space-x-2 mb-4 md:mb-0">
+          <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-500 rounded flex items-center justify-center">
+            <span class="font-bold text-sm">AU</span>
+          </div>
+          <span class="text-sm">ASTU Course Management System</span>
+        </div>
+        <div class="text-sm text-gray-400">
+          © 2024 Adama Science & Technology University. All rights reserved.
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,539 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard - ASTU CMS{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="astu-card p-4 h-100">
+            <div class="d-flex align-items-center mb-3">
+                <div class="logo-circle me-3" style="width: 50px; height: 50px;">
+                    <i class="fas fa-user-graduate"></i>
+                </div>
+                <div>
+                    <h2 class="h5 mb-1">Academic Overview</h2>
+                    <p class="text-muted small mb-0">{{ current_user.department.code if current_user.department else 'General' }} Student</p>
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-muted">Cumulative GPA</span>
+                    <span class="fw-bold fs-5 {% if cumulative_gpa and cumulative_gpa >= 3.0 %}text-success{% elif cumulative_gpa and cumulative_gpa >= 2.0 %}text-warning{% elif cumulative_gpa is not none %}text-danger{% else %}text-secondary{% endif %}">
+                        {% if cumulative_gpa is not none %}{{ cumulative_gpa }}{% else %}N/A{% endif %}
+                    </span>
+                </div>
+                
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-muted">Academic Status</span>
+                    <span class="badge 
+                        {% if academic_status == 'Good Standing' or academic_status == 'Satisfactory' %}bg-success
+                        {% elif academic_status == 'Warning' %}bg-warning text-dark
+                        {% elif academic_status == 'Probation' %}bg-danger
+                        {% elif academic_status == 'Dismissed' %}bg-dark
+                        {% else %}bg-secondary{% endif %}">
+                        {{ academic_status }}
+                    </span>
+                </div>
+                
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="text-muted">Credits Completed</span>
+                    <span class="fw-semibold">{{ total_credits if total_credits else 0 }}</span>
+                </div>
+            </div>
+            
+            <div class="progress mb-3" style="height: 8px;">
+                <div class="progress-bar 
+                    {% if cumulative_gpa and cumulative_gpa >= 3.0 %}bg-success
+                    {% elif cumulative_gpa and cumulative_gpa >= 2.0 %}bg-warning
+                    {% elif cumulative_gpa is not none %}bg-danger
+                    {% else %}bg-secondary{% endif %}" 
+                    style="width: {% if gpa_progress %}{{ gpa_progress }}{% else %}0{% endif %}%"></div>
+            </div>
+            <div class="text-center small text-muted">GPA Progress</div>
+        </div>
+    </div>
+    
+    <div class="col-md-8 mb-3">
+        <div class="astu-card p-4">
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <h2 class="h5 mb-0">
+                    <i class="fas fa-robot text-primary me-2"></i>AI Course Advisor
+                </h2>
+                <span class="badge bg-primary">Personalized</span>
+            </div>
+            
+            {% if recommendations.add or recommendations.drop %}
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <div class="card border-success border-2 h-100">
+                        <div class="card-header bg-success bg-opacity-10 border-success">
+                            <h3 class="h6 mb-0 text-success">
+                                <i class="fas fa-plus-circle me-2"></i>Suggested Adds
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            {% if recommendations.add %}
+                            <div class="list-group list-group-flush">
+                                {% for r in recommendations.add %}
+                                <div class="list-group-item px-0 border-0">
+                                    <div class="d-flex align-items-start mb-2">
+                                        <div class="bg-success bg-opacity-10 p-2 rounded me-3">
+                                            <i class="fas fa-book text-success"></i>
+                                        </div>
+                                        <div>
+                                            <div class="fw-semibold">{{ r.course.unique_id }}</div>
+                                            <div class="small text-muted">{{ r.course.name }}</div>
+                                        </div>
+                                    </div>
+                                    <div class="small text-muted mb-1">{{ r.reason }}</div>
+                                    <div class="small">
+                                        <i class="fas fa-chart-line me-1 text-primary"></i>
+                                        <span class="text-primary">{{ r.impact }}</span>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <div class="text-center py-4">
+                                <i class="fas fa-check-circle text-muted fs-1 mb-3"></i>
+                                <p class="text-muted small">No strong add suggestions right now.</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="card border-danger border-2 h-100">
+                        <div class="card-header bg-danger bg-opacity-10 border-danger">
+                            <h3 class="h6 mb-0 text-danger">
+                                <i class="fas fa-minus-circle me-2"></i>Suggested Drops
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            {% if recommendations.drop %}
+                            <div class="list-group list-group-flush">
+                                {% for r in recommendations.drop %}
+                                <div class="list-group-item px-0 border-0">
+                                    <div class="d-flex align-items-start mb-2">
+                                        <div class="bg-danger bg-opacity-10 p-2 rounded me-3">
+                                            <i class="fas fa-book text-danger"></i>
+                                        </div>
+                                        <div>
+                                            <div class="fw-semibold">{{ r.course.unique_id }}</div>
+                                            <div class="small text-muted">{{ r.course.name }}</div>
+                                        </div>
+                                    </div>
+                                    <div class="small text-muted mb-1">{{ r.reason }}</div>
+                                    <div class="small">
+                                        <i class="fas fa-exclamation-triangle me-1 text-danger"></i>
+                                        <span class="text-danger">{{ r.impact }}</span>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <div class="text-center py-4">
+                                <i class="fas fa-thumbs-up text-muted fs-1 mb-3"></i>
+                                <p class="text-muted small">No drop suggestions at the moment.</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-comment-alt text-muted fs-1 mb-3"></i>
+                <h6 class="text-muted mb-2">No Recommendations Yet</h6>
+                <p class="text-muted small mb-0">Record some grades to see personalized course advice.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<h2 class="h5 mb-3">
+    <i class="fas fa-calendar-alt me-2"></i>My Semesters & Grades
+</h2>
+
+{% for wrapper in semesters %}
+<div class="astu-card mb-4">
+    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+        <div>
+            <span class="fw-semibold">{{ wrapper.semester.name }}</span>
+            <span class="badge bg-secondary ms-2">Semester {{ wrapper.semester.index }}</span>
+        </div>
+        <div class="d-flex align-items-center">
+            {% set sg = semester_gpas.get(wrapper.semester.id) %}
+            <span class="badge 
+                {% if sg and sg >= 3.0 %}bg-success
+                {% elif sg and sg >= 2.0 %}bg-warning text-dark
+                {% elif sg %}bg-danger
+                {% else %}bg-secondary{% endif %}">
+                {% if sg is not none %}GPA: {{ sg }}{% else %}No grades{% endif %}
+            </span>
+        </div>
+    </div>
+    
+    <div class="card-body">
+        <form id="semesterForm-{{ wrapper.semester.id }}" method="post" action="{{ url_for('submit_semester_grades') }}" class="semester-form">
+            <input type="hidden" name="semester_id" value="{{ wrapper.semester.id }}">
+            
+            <div class="table-responsive">
+                <table class="table mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 40%;">Course</th>
+                            <th style="width: 20%;">Status & Attempts</th>
+                            <th style="width: 40%;">Record Grade</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cwrap in wrapper.courses %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-primary bg-opacity-10 p-2 rounded me-3">
+                                        <i class="fas fa-book text-primary"></i>
+                                    </div>
+                                    <div>
+                                        <div class="fw-semibold">{{ cwrap.course.unique_id }}</div>
+                                        <div class="small text-muted">{{ cwrap.course.name }}</div>
+                                        <div class="small text-muted">{{ cwrap.course.credit_hours }} credits</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge 
+                                    {% if cwrap.status == 'Passed' %}bg-success
+                                    {% elif cwrap.status == 'Failed' %}bg-danger
+                                    {% elif 'Retaken' in cwrap.status %}bg-warning text-dark
+                                    {% else %}bg-secondary{% endif %}">
+                                    {{ cwrap.status }}
+                                </span>
+                                {% set attempt_count = cwrap.attempts|length if cwrap.attempts else 0 %}
+                                {% if attempt_count > 0 %}
+                                    <div class="small text-muted mt-1">{{ attempt_count }} attempt(s)</div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="row gx-2 gy-2">
+                                    <div class="col-5">
+                                        <input type="text" 
+                                               name="grade_letter_{{ cwrap.course.id }}" 
+                                               class="form-control form-control-sm form-control-custom grade-input" 
+                                               placeholder="A, B, C..." 
+                                               data-course-id="{{ cwrap.course.id }}"
+                                               maxlength="2"
+                                               {% if cwrap.status == 'Passed' and not cwrap.status == 'Failed' %}disabled{% endif %}>
+                                    </div>
+                                    <div class="col-5">
+                                        <input type="number" 
+                                               name="grade_percent_{{ cwrap.course.id }}" 
+                                               class="form-control form-control-sm form-control-custom percent-input" 
+                                               placeholder="% (optional)" 
+                                               step="0.01" 
+                                               min="0" 
+                                               max="100"
+                                               data-course-id="{{ cwrap.course.id }}"
+                                               {% if cwrap.status == 'Passed' and not cwrap.status == 'Failed' %}disabled{% endif %}>
+                                    </div>
+                                    <div class="col-2">
+                                        <button type="button" class="btn btn-sm btn-outline-secondary w-100 clear-btn" 
+                                                data-course-id="{{ cwrap.course.id }}"
+                                                title="Clear">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="attempt-warning small text-danger mt-1" id="warning-{{ cwrap.course.id }}" style="display: none;">
+                                    <i class="fas fa-exclamation-triangle"></i> Max 2 attempts allowed
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="mt-4 pt-3 border-top d-flex justify-content-between align-items-center">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="confirm-{{ wrapper.semester.id }}" required>
+                    <label class="form-check-label small text-muted" for="confirm-{{ wrapper.semester.id }}">
+                        I confirm all grades are correct for this semester
+                    </label>
+                </div>
+                <button type="submit" class="btn btn-astu">
+                    <i class="fas fa-save me-2"></i>Save All Grades for {{ wrapper.semester.name }}
+                </button>
+            </div>
+            
+            <div class="alert alert-warning mt-3 mb-0" role="alert" style="display: none;" id="alert-{{ wrapper.semester.id }}">
+                <i class="fas fa-exclamation-circle me-2"></i>
+                <span class="alert-message">Please fill all grade fields before submitting.</span>
+            </div>
+        </form>
+    </div>
+</div>
+{% endfor %}
+
+{% if not semesters %}
+<div class="astu-card text-center py-5">
+    <i class="fas fa-calendar-times text-muted fs-1 mb-3"></i>
+    <h6 class="text-muted mb-2">No Semesters Found</h6>
+    <p class="text-muted small">You haven't been enrolled in any semesters yet.</p>
+</div>
+{% endif %}
+
+<!-- Quick Stats -->
+<div class="row mt-4">
+    <div class="col-md-3 mb-3">
+        <div class="astu-card p-3 text-center">
+            <div class="text-muted small mb-1">Total Courses</div>
+            <div class="fs-4 fw-bold">
+                {% set total_courses = namespace(count=0) %}
+                {% for wrapper in semesters %}
+                    {% for cwrap in wrapper.courses %}
+                        {% set total_courses.count = total_courses.count + 1 %}
+                    {% endfor %}
+                {% endfor %}
+                {{ total_courses.count }}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="astu-card p-3 text-center">
+            <div class="text-muted small mb-1">Passed Courses</div>
+            <div class="fs-4 fw-bold text-success">
+                {% set passed_courses = namespace(count=0) %}
+                {% for wrapper in semesters %}
+                    {% for cwrap in wrapper.courses %}
+                        {% if cwrap.status == 'Passed' %}
+                            {% set passed_courses.count = passed_courses.count + 1 %}
+                        {% endif %}
+                    {% endfor %}
+                {% endfor %}
+                {{ passed_courses.count }}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="astu-card p-3 text-center">
+            <div class="text-muted small mb-1">Failed Courses</div>
+            <div class="fs-4 fw-bold text-danger">
+                {% set failed_courses = namespace(count=0) %}
+                {% for wrapper in semesters %}
+                    {% for cwrap in wrapper.courses %}
+                        {% if cwrap.status == 'Failed' %}
+                            {% set failed_courses.count = failed_courses.count + 1 %}
+                        {% endif %}
+                    {% endfor %}
+                {% endfor %}
+                {{ failed_courses.count }}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="astu-card p-3 text-center">
+            <div class="text-muted small mb-1">Retaken Courses</div>
+            <div class="fs-4 fw-bold text-warning">
+                {% set retaken_courses = namespace(count=0) %}
+                {% for wrapper in semesters %}
+                    {% for cwrap in wrapper.courses %}
+                        {% if 'Retaken' in cwrap.status %}
+                            {% set retaken_courses.count = retaken_courses.count + 1 %}
+                        {% endif %}
+                    {% endfor %}
+                {% endfor %}
+                {{ retaken_courses.count }}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .grade-input:disabled, .percent-input:disabled {
+        background-color: #f8f9fa;
+        opacity: 0.7;
+        cursor: not-allowed;
+    }
+    
+    .clear-btn:hover {
+        background-color: #f8f9fa;
+    }
+    
+    .semester-form .alert {
+        animation: fadeIn 0.3s ease;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+</style>
+
+<script>
+    // Track attempts for each course
+    const courseAttempts = {};
+    
+    // Initialize course attempts from existing data
+    document.addEventListener('DOMContentLoaded', function() {
+        // Count attempts for each course
+        {% for wrapper in semesters %}
+            {% for cwrap in wrapper.courses %}
+                {% set attempt_count = cwrap.attempts|length if cwrap.attempts else 0 %}
+                courseAttempts[{{ cwrap.course.id }}] = {{ attempt_count }};
+                
+                // Show warning if already at max attempts
+                if ({{ attempt_count }} >= 2) {
+                    const warningEl = document.getElementById('warning-{{ cwrap.course.id }}');
+                    if (warningEl) {
+                        warningEl.style.display = 'block';
+                    }
+                }
+            {% endfor %}
+        {% endfor %}
+        
+        // Auto-format grade inputs
+        document.querySelectorAll('.grade-input').forEach(input => {
+            input.addEventListener('input', function() {
+                this.value = this.value.toUpperCase().substring(0, 2);
+                validateGradeFormat(this);
+            });
+            
+            input.addEventListener('blur', function() {
+                validateGradeFormat(this);
+            });
+        });
+        
+        // Clear button functionality
+        document.querySelectorAll('.clear-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const courseId = this.getAttribute('data-course-id');
+                const gradeInput = document.querySelector(`input[name="grade_letter_${courseId}"]`);
+                const percentInput = document.querySelector(`input[name="grade_percent_${courseId}"]`);
+                
+                if (gradeInput) gradeInput.value = '';
+                if (percentInput) percentInput.value = '';
+                
+                // Validate the form after clearing
+                validateForm(this.closest('form'));
+            });
+        });
+        
+        // Validate forms on input
+        document.querySelectorAll('.semester-form').forEach(form => {
+            form.addEventListener('input', function() {
+                validateForm(this);
+            });
+            
+            form.addEventListener('submit', function(e) {
+                if (!validateForm(this, true)) {
+                    e.preventDefault();
+                }
+            });
+        });
+    }); 
+    
+    function validateGradeFormat(input) {
+        const value = input.value.trim().toUpperCase();
+        const validGrades = ['A', 'A-', 'A+', 'B', 'B-', 'B+', 'C', 'C-', 'C+', 'D', 'D-', 'D+', 'F'];
+        
+        // Remove existing feedback
+        input.classList.remove('is-invalid', 'is-valid');
+        const existingFeedback = input.parentNode.querySelector('.invalid-feedback');
+        if (existingFeedback) {
+            existingFeedback.remove();
+        }
+        
+        if (!value) {
+            return false;
+        }
+        
+        // Check if grade is valid
+        if (!validGrades.includes(value) && !/^[A-F][+-]?$/.test(value)) {
+            input.classList.add('is-invalid');
+            const feedback = document.createElement('div');
+            feedback.className = 'invalid-feedback';
+            feedback.textContent = 'Invalid grade format (e.g., A, B+, C-)';
+            input.parentNode.appendChild(feedback);
+            return false;
+        } else {
+            input.classList.add('is-valid');
+            return true;
+        }
+    }
+    
+    function validateForm(form, showAlert = false) {
+        let isValid = true;
+        let allFilled = true;
+        const semesterId = form.querySelector('input[name="semester_id"]').value;
+        const alertElement = document.getElementById(`alert-${semesterId}`);
+        
+        // Check each grade input
+        const gradeInputs = form.querySelectorAll('.grade-input:not(:disabled)');
+        gradeInputs.forEach(input => {
+            const value = input.value.trim();
+            const courseId = input.getAttribute('data-course-id');
+            
+            if (!value) {
+                allFilled = false;
+                isValid = false;
+            } else {
+                // Check if course has reached max attempts
+                if (courseAttempts[courseId] >= 2) {
+                    isValid = false;
+                    const warningEl = document.getElementById(`warning-${courseId}`);
+                    if (warningEl) {
+                        warningEl.style.display = 'block';
+                        warningEl.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Maximum 2 attempts reached!';
+                    }
+                }
+                
+                // Validate grade format
+                if (!validateGradeFormat(input)) {
+                    isValid = false;
+                }
+            }
+        });
+        
+        // Check confirmation checkbox
+        const confirmCheckbox = form.querySelector('input[type="checkbox"]');
+        if (confirmCheckbox && !confirmCheckbox.checked) {
+            isValid = false;
+        }
+        
+        // Show/hide alert
+        if (alertElement) {
+            if (!isValid && showAlert) {
+                if (!allFilled) {
+                    alertElement.querySelector('.alert-message').textContent = 'Please fill all grade fields before submitting.';
+                } else {
+                    alertElement.querySelector('.alert-message').textContent = 'Please fix the errors above and confirm before submitting.';
+                }
+                alertElement.style.display = 'block';
+            } else {
+                alertElement.style.display = 'none';
+            }
+        }
+        
+        // Enable/disable submit button
+        const submitBtn = form.querySelector('button[type="submit"]');
+        if (submitBtn) {
+            submitBtn.disabled = !isValid;
+            submitBtn.classList.toggle('btn-astu', isValid);
+            submitBtn.classList.toggle('btn-secondary', !isValid);
+        }
+        
+        return isValid;
+    }
+    
+    // Initialize form validation on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.semester-form').forEach(form => {
+            validateForm(form);
+        });
+    });
+</script>
+{% endblock %}
